@@ -9,6 +9,7 @@ const gate = new SimulatedLivingGate();
 const pathOs = createPathOs({
   tenant: { tenantId: "demo" },
   gate,
+  requireOpposableAudit: false,
   executor: async ({ event }) => {
     console.log("executed", event.action);
     return { ok: true };

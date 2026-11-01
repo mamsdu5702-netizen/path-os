@@ -35,7 +35,8 @@
   ],
   "scripts": {
     "test": "vitest run",
-    "example": "npx tsx examples/hello.ts"
+    "example": "npx tsx examples/hello.ts",
+    "demo": "vite --config demo/local-camera/vite.config.ts"
   },
   "keywords": [
     "path-os",
@@ -62,6 +63,7 @@
   "devDependencies": {
     "tsx": "^4.20.5",
     "typescript": "^5.8.3",
+    "vite": "^7.3.7",
     "vitest": "^3.2.4"
   }
 }

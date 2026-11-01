@@ -13,3 +13,6 @@ contract). It does not include:
 
 A Living Gate implementation must draw nonces on the server and persist
 anti-replay. Client-minted nonces are not a compatible gate.
+
+`npm run demo` is a local, in-tab camera playground. It does not call ARTEK
+servers and is not a production Living Gate.

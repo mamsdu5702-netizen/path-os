@@ -24,6 +24,20 @@ npm test
 npx tsx examples/hello.ts
 ```
 
+## Local camera demo (the wow — on YOUR machine)
+
+A `localhost` link from someone else (Paris, Metz, a founder laptop) **cannot** work in New York. That URL is their computer. You run the demo **here**:
+
+```bash
+npm run demo
+```
+
+Chrome opens `http://127.0.0.1:5173`. Allow the camera. Enroll *your* pulse (~8s). The agent tries a $12,000 transfer and stops (`human_required`). Prove with your pulse → it goes through. “Fake a stranger” → refused.
+
+Nothing is sent to ARTEK, Lovable, or GitHub. The gate is in this tab (not a production Living Gate). The matcher is demo-grade green-channel rPPG — **not** Pulse-Derived Key, **not** opposable, **not** a face template.
+
+Production identity + hosted server nonces = ARTEK product (license / subscription).
+
 ```ts
 import { createPathOs } from "@artek/path-os";
 
@@ -53,6 +67,7 @@ if (r.status === "human_required") {
 | Helvia demo | Fictional company — no money, no robot |
 | CSI / Wi-Fi presence | Hardware required; missing ⇒ unavailable, never faked |
 | Simulated gate (`demo/simulatedGate.ts`) | Tests only. Zero value in production |
+| Local camera demo (`npm run demo`) | Your webcam, in-tab gate, demo-grade rPPG. Zero ARTEK servers |
 
 ## Living Gate (required for production)
 
