@@ -1,0 +1,67 @@
+{
+  "name": "@artek/path-os",
+  "version": "0.1.0",
+  "description": "PATH-OS — control plane for AI agents: no critical act without a living human.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "sdk/index.ts",
+  "types": "sdk/index.ts",
+  "exports": {
+    ".": "./sdk/index.ts",
+    "./*": "./*"
+  },
+  "files": [
+    "act-chain",
+    "audit-ledger",
+    "authorization",
+    "containment",
+    "control-plane",
+    "core",
+    "demo",
+    "hemo-core",
+    "mandate",
+    "mocorp",
+    "observability",
+    "physical-adapter",
+    "ports",
+    "radio-lease",
+    "risk-engine",
+    "routing-engine",
+    "sdk",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "example": "npx tsx examples/hello.ts"
+  },
+  "keywords": [
+    "path-os",
+    "ai-agents",
+    "living-gate",
+    "human-in-the-loop",
+    "mandate",
+    "artek"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mamsdu5702-netizen/path-os.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mamsdu5702-netizen/path-os/issues"
+  },
+  "homepage": "https://github.com/mamsdu5702-netizen/path-os",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.2.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.5",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

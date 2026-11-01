@@ -1,0 +1,15 @@
+PATH-OS
+Copyright 2026 ARTEK SAS
+
+PATH™, ANCOR, Living Gate, Living Lock and Pulse-Derived Key are trademarks
+of ARTEK SAS. This license does not grant trademark rights.
+
+This package is the control plane (risk, routing, mandate, ledger, HEMO
+contract). It does not include:
+  - the 2BIB clinical application;
+  - Pulse-Derived Key extractor internals;
+  - hospital datasets or HUmani patient records;
+  - production secrets, edge-function keys, or Lovable Cloud credentials.
+
+A Living Gate implementation must draw nonces on the server and persist
+anti-replay. Client-minted nonces are not a compatible gate.
