@@ -3,7 +3,7 @@
  */
 import {
   MIN_SECONDS,
-  roiMeanGreen,
+  roiMeanRgb,
   templateFromSignal,
   type PulseTemplate,
 } from "./localPulse";
@@ -13,14 +13,17 @@ export type LivePulse = {
   snr: number;
   elapsedSec: number;
   waveform: number[];
+  ready: boolean;
 };
 
 export class LocalCamera {
   private stream: MediaStream | null = null;
   private raf = 0;
-  private green: number[] = [];
+  private r: number[] = [];
+  private g: number[] = [];
+  private b: number[] = [];
   private times: number[] = [];
-  private lastLive: LivePulse = { bpm: 0, snr: 0, elapsedSec: 0, waveform: [] };
+  private lastLive: LivePulse = { bpm: 0, snr: 0, elapsedSec: 0, waveform: [], ready: false };
 
   constructor(
     readonly video: HTMLVideoElement,
@@ -39,29 +42,44 @@ export class LocalCamera {
     });
     this.stream = stream;
     this.video.srcObject = stream;
+    this.video.muted = true;
+    this.video.playsInline = true;
     try {
       await this.video.play();
     } catch (e) {
       this.stop();
       throw e;
     }
+    const t0 = performance.now();
+    while (!this.video.videoWidth) {
+      if (performance.now() - t0 > 8000) {
+        this.stop();
+        throw new Error("Flux caméra pas prêt. Chrome, autorise la caméra, reste sur cette page.");
+      }
+      await new Promise((r) => requestAnimationFrame(r));
+    }
     const tick = (now: number) => {
-      const sample = roiMeanGreen(this.video, this.canvas);
+      const sample = roiMeanRgb(this.video, this.canvas);
       if (sample) {
-        this.green.push(sample.green);
+        this.r.push(sample.r);
+        this.g.push(sample.g);
+        this.b.push(sample.b);
         this.times.push(now);
         const cutoff = now - 16_000;
         while (this.times[0] !== undefined && this.times[0] < cutoff) {
           this.times.shift();
-          this.green.shift();
+          this.r.shift();
+          this.g.shift();
+          this.b.shift();
         }
-        const t = templateFromSignal(this.green, this.times);
+        const t = this.snapshot();
         const elapsed = this.times.length ? (now - this.times[0]!) / 1000 : 0;
         this.lastLive = {
           bpm: t?.bpm ?? 0,
           snr: t?.snr ?? 0,
           elapsedSec: elapsed,
-          waveform: this.green.slice(-180),
+          waveform: this.g.slice(-180),
+          ready: elapsed >= MIN_SECONDS && t !== null,
         };
       }
       this.raf = requestAnimationFrame(tick);
@@ -70,11 +88,11 @@ export class LocalCamera {
   }
 
   snapshot(): PulseTemplate | null {
-    return templateFromSignal(this.green, this.times);
+    return templateFromSignal(this.g, this.times, { lenient: true, r: this.r, b: this.b });
   }
 
   ready(): boolean {
-    return this.lastLive.elapsedSec >= MIN_SECONDS && this.snapshot() !== null;
+    return this.lastLive.ready;
   }
 
   stop(): void {
@@ -83,8 +101,10 @@ export class LocalCamera {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
     this.video.srcObject = null;
-    this.green = [];
+    this.r = [];
+    this.g = [];
+    this.b = [];
     this.times = [];
-    this.lastLive = { bpm: 0, snr: 0, elapsedSec: 0, waveform: [] };
+    this.lastLive = { bpm: 0, snr: 0, elapsedSec: 0, waveform: [], ready: false };
   }
 }

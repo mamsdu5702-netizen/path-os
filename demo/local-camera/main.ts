@@ -5,7 +5,7 @@
 import { createPathOs } from "../../sdk";
 import { SimulatedLivingGate } from "../simulatedGate";
 import { LocalCamera } from "./capture";
-import { matchOwner, strangerTemplate, type PulseTemplate } from "./localPulse";
+import { MIN_SECONDS, matchOwner, strangerTemplate, type PulseTemplate } from "./localPulse";
 import { pulseProof } from "./proof";
 
 const PRINCIPAL = "you";
@@ -29,7 +29,7 @@ const pathOs = createPathOs({
   gate,
   requireOpposableAudit: false,
   executor: async ({ event }) => {
-    push(`executed ${event.action} · no money moved`, "ok");
+    push(`exécuté ${event.action} · aucun argent bougé`, "ok");
     return { ok: true };
   },
 });
@@ -80,32 +80,39 @@ function paintWave(values: number[]) {
 
 function refreshLive() {
   const live = camera.live;
-  const bpm = live.bpm ? `${Math.round(live.bpm)} bpm` : "no pulse yet — face the light, hold still";
-  const owner = enrolled ? "owner enrolled in this tab only" : "no owner yet";
-  vitals.textContent = live.elapsedSec
-    ? `${bpm} · ${live.elapsedSec.toFixed(1)}s · ${owner}`
-    : `Camera on · ${owner}`;
+  const left = Math.max(0, MIN_SECONDS - live.elapsedSec);
+  const bpm = live.bpm ? `${Math.round(live.bpm)} bpm` : "stabilisation…";
+  if (!live.elapsedSec) {
+    vitals.textContent = "Caméra allumée — mets-toi face à la lumière";
+  } else if (left > 0) {
+    vitals.textContent = `Tiens-toi face à la caméra · ${live.elapsedSec.toFixed(0)} / ${MIN_SECONDS} s`;
+  } else {
+    vitals.textContent = enrolled
+      ? `${bpm} · pouls enregistré dans cet onglet`
+      : `${bpm} · prêt — enregistre ton pouls`;
+  }
   paintWave(live.waveform);
   btnEnroll.disabled = !camera.ready();
 }
 
 async function openCam() {
-  hint.textContent = "";
+  hint.textContent = "Autorise la caméra. Reste 6 secondes face à l’écran, lumière sur le visage.";
   try {
     await camera.start();
     btnEnroll.disabled = true;
     window.clearInterval(uiTimer);
     uiTimer = window.setInterval(refreshLive, 120);
-    push("camera local · stays on this machine");
+    push("caméra locale · rien ne part d’ici");
   } catch (e) {
-    hint.textContent = e instanceof Error ? e.message : "Camera blocked. Use Chrome, allow the camera, localhost only.";
+    hint.textContent =
+      e instanceof Error ? e.message : "Caméra bloquée. Chrome, autorise la caméra, reste sur cette page.";
   }
 }
 
 function stopCam() {
   window.clearInterval(uiTimer);
   camera.stop();
-  vitals.textContent = "Camera off";
+  vitals.textContent = "Caméra éteinte";
   paintWave([]);
   btnEnroll.disabled = true;
 }
@@ -113,58 +120,58 @@ function stopCam() {
 function enroll() {
   const t = camera.snapshot();
   if (!t) {
-    hint.textContent = "Hold still, face the camera, wait until BPM appears (~8s).";
+    hint.textContent = "Pas encore de signal. Face à la caméra, lumière, 6 secondes, sans bouger.";
     return;
   }
   enrolled = t;
   btnPay.disabled = false;
   btnProve.disabled = false;
   btnStranger.disabled = false;
-  push(`enrolled ${Math.round(t.bpm)} bpm · template stays in RAM`, "ok");
-  hint.textContent = "Ask the agent to pay. It will stop. Then prove with your pulse.";
+  push(`pouls enregistré${t.bpm ? ` · ${Math.round(t.bpm)} bpm` : ""} · reste dans la RAM`, "ok");
+  hint.textContent = "Tente le virement : ça bloque. Puis prouve avec ton pouls.";
   refreshLive();
 }
 
 async function tryPay() {
   const r = await pathOs.act(req);
   if (r.status === "human_required") {
-    push("human_required · $12,000 frozen until a living proof", "bad");
-    hint.textContent = "The control plane did its job. Now prove it is you.";
+    push("humain exigé · 12 000 $ gelés", "bad");
+    hint.textContent = "L’agent s’est arrêté. Prouve que c’est toi.";
     return;
   }
-  push(`${r.status}${ "reason" in r && r.reason ? ` · ${r.reason}` : ""}`);
+  push(`${r.status}${"reason" in r && r.reason ? ` · ${r.reason}` : ""}`);
 }
 
 async function prove(probe: PulseTemplate | null, label: string) {
   if (!enrolled) {
-    hint.textContent = "Enroll first.";
+    hint.textContent = "Enregistre d’abord ton pouls.";
     return;
   }
   if (!probe) {
-    hint.textContent = "No usable pulse yet. Wait for BPM, then retry.";
+    hint.textContent = "Pas de pouls utilisable. Recadre-toi, puis réessaie.";
     return;
   }
   const ownerMatch = matchOwner(enrolled, probe);
   const proof = pulseProof(gate, { principalId: PRINCIPAL, ownerMatch, probe });
   const r = await pathOs.act(req, proof);
   if (r.status === "executed") {
-    push(`${label}: ${ownerMatch.verdict} ${(ownerMatch.score * 100).toFixed(0)}% → transfer authorised`, "ok");
-    hint.textContent = "Bluff moment. Production identity is Pulse-Derived Key + hosted Living Gate (paid).";
+    push(`${label} : ${ownerMatch.verdict} → virement autorisé`, "ok");
+    hint.textContent = "C’est le geste. En production, l’extracteur et le sceau serveur sont ARTEK.";
     return;
   }
   const detail = "detail" in r ? String(r.detail ?? r.status) : r.status;
-  push(`${label}: ${ownerMatch.verdict} → ${r.status} ${detail}`, "bad");
+  push(`${label} : ${ownerMatch.verdict} → ${r.status} ${detail}`, "bad");
 }
 
 btnOpen.addEventListener("click", () => void openCam());
 btnStop.addEventListener("click", stopCam);
 btnEnroll.addEventListener("click", enroll);
 btnPay.addEventListener("click", () => void tryPay());
-btnProve.addEventListener("click", () => void prove(camera.snapshot(), "owner"));
+btnProve.addEventListener("click", () => void prove(camera.snapshot(), "toi"));
 btnStranger.addEventListener("click", () => {
   if (!enrolled) return;
-  void prove(strangerTemplate(enrolled), "stranger");
+  void prove(strangerTemplate(enrolled), "étranger");
 });
 
-push("ready · clone this repo, run npm run demo on YOUR laptop");
+push("prêt · ouvre la caméra, 6 s, enregistre ton pouls");
 window.addEventListener("pagehide", stopCam);

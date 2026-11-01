@@ -32,9 +32,9 @@ A `localhost` link from someone else (Paris, Metz, a founder laptop) **cannot** 
 npm run demo
 ```
 
-Chrome opens `http://127.0.0.1:5173`. Allow the camera. Enroll *your* pulse (~8s). The agent tries a $12,000 transfer and stops (`human_required`). Prove with your pulse → it goes through. “Fake a stranger” → refused.
+Chrome opens `http://127.0.0.1:5173`. Allow the camera. Face the light 6 seconds. Enroll your pulse. The agent tries a $12,000 transfer and stops (`human_required`). Prove with your pulse → it goes through. “Fake a stranger” → refused.
 
-Nothing is sent to ARTEK, Lovable, or GitHub. The gate is in this tab (not a production Living Gate). The matcher is demo-grade green-channel rPPG — **not** Pulse-Derived Key, **not** opposable, **not** a face template.
+Nothing is sent to ARTEK. The gate is in this tab. Demo-grade local rPPG — not Pulse-Derived Key.
 
 Production identity + hosted server nonces = ARTEK product (license / subscription).
 

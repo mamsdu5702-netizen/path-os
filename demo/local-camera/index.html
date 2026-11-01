@@ -1,22 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PATH-OS · local pulse</title>
+    <title>PATH-OS · pouls local</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main class="shell">
       <header>
         <p class="kicker">PATH-OS · Apache 2.0</p>
-        <h1>Your camera. Your pulse. No ARTEK server.</h1>
+        <h1>Ta caméra. Ton pouls.</h1>
         <p class="lede">
-          This tab never calls Lovable or GitHub. The agent cannot pay until
-          <em>your</em> pulse is enrolled here. Demo-grade local rPPG — not Pulse-Derived Key,
-          not opposable, not a face template.
+          Rien ne quitte cet ordinateur. L’agent ne paie pas tant que tu n’es pas dans le cadre.
         </p>
-        <p class="lede fr">Ta caméra. Ton pouls. Zéro serveur. Le <code>localhost</code> de quelqu’un d’autre (Paris, Metz…) ne marchera jamais à New York — lance cette page <strong>chez toi</strong>.</p>
       </header>
 
       <section class="grid">
@@ -24,25 +21,26 @@
           <video id="cam" playsinline autoplay muted></video>
           <canvas id="sample" hidden></canvas>
           <canvas id="wave" width="640" height="120"></canvas>
-          <p id="vitals" class="vitals">Camera off</p>
+          <p id="vitals" class="vitals">Caméra éteinte</p>
           <div class="row">
-            <button type="button" id="open">Open camera</button>
-            <button type="button" id="enroll" disabled>Enroll my pulse (8s)</button>
+            <button type="button" id="open">Ouvrir la caméra</button>
+            <button type="button" id="enroll" disabled>Enregistrer mon pouls</button>
             <button type="button" id="stop">Stop</button>
           </div>
         </article>
 
         <article class="panel log-panel">
-          <p class="kicker">Agent clerk · $12,000 transfer</p>
+          <p class="kicker">Agent clerk · virement 12 000 $</p>
           <ol id="log"></ol>
           <div class="row">
-            <button type="button" id="pay" disabled>Try the transfer</button>
-            <button type="button" id="prove" disabled>Prove with my pulse</button>
-            <button type="button" id="stranger" disabled>Fake a stranger</button>
+            <button type="button" id="pay" disabled>Tenter le virement</button>
+            <button type="button" id="prove" disabled>Prouver avec mon pouls</button>
+            <button type="button" id="stranger" disabled>Faux étranger</button>
           </div>
           <p id="hint" class="hint"></p>
         </article>
       </section>
+      <p class="foot">Démo locale. Pas l’extracteur ARTEK. Pas un visage stocké.</p>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

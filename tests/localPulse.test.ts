@@ -8,7 +8,7 @@ import {
   zscore,
 } from "../demo/local-camera/localPulse";
 
-function sine(bpm: number, fps = 30, sec = 8.5) {
+function sine(bpm: number, fps = 30, sec = 6.5) {
   const n = Math.round(fps * sec);
   const green: number[] = [];
   const times: number[] = [];
