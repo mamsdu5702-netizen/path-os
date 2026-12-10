@@ -14,6 +14,18 @@ This repository is the **control plane**. Clone it, fork it, wire it to your age
 
 It is **not** the 2BIB clinical app, **not** Pulse-Derived Key, **not** a face database, **not** a Windows unlock.
 
+## What can I do if I land here? (developer)
+
+| In the next… | You can… |
+|---|---|
+| **2 minutes** | Clone, `npm install`, run `npx tsx examples/hello.ts` — see a critical payment stop (`human_required`), then pass with a **simulated** proof (tests only). |
+| **5 minutes** | Run `npm test` — risk engine, mandate, ledger, fail-closed paths. |
+| **10 minutes** | Run `npm run demo` — enroll **your** pulse on **your** webcam, watch an agent freeze a transfer until you prove life, refuse a stranger. |
+| **Same day** | Import `createPathOs` in your agent stack; implement `LivingGatePort` (server nonce + one-shot); put `pathOs.act` **before** any money / tool / robot command. |
+| **Physical AI** | Map robot intents through `physical-adapter/` → `kind: "physical_command"` (always critical). No motors move from this repo — you plug the executor after a living seal. |
+
+You **cannot** (and should not expect to): unlock Windows, store faces in the cloud, drive Isaac motors from this clone alone, or treat the in-tab demo as production identity.
+
 ## Install
 
 ```bash
@@ -78,6 +90,24 @@ A compatible gate:
 - persists anti-replay.
 
 Client-minted nonces are rejected.
+
+## Physical AI (robots, actuators, Station F / NVIDIA)
+
+NVIDIA / Isaac / Omniverse make the robot **move**. PATH-OS is the **brake**: no physical command leaves the control plane without a living human seal.
+
+**Fail-closed before the act** (`before_act`): if the living proof is missing, stale, or wrong → the physical command **does not run**. There is no “try anyway.” That is the product.
+
+Wire your stack like this:
+
+```text
+Perception / policy (your agent, Isaac, etc.)
+        ↓  intended physical act
+PATH-OS  before_act  →  Living Gate (one-shot)  →  mandate + ledger
+        ↓  only if sealed
+physical-adapter  →  robot / PLC / gateway
+```
+
+See `physical-adapter/` and `ports/contracts.ts`. PATH-OS never drives the motors itself — it refuses or releases the act.
 
 ## License
 

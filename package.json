@@ -1,6 +1,6 @@
 {
   "name": "@artek/path-os",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "PATH-OS — control plane for AI agents: no critical act without a living human.",
   "license": "Apache-2.0",
   "type": "module",
@@ -44,7 +44,11 @@
     "living-gate",
     "human-in-the-loop",
     "mandate",
-    "artek"
+    "artek",
+    "physical-ai",
+    "fail-closed",
+    "robotics",
+    "nvidia-isaac"
   ],
   "repository": {
     "type": "git",

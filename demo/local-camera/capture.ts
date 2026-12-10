@@ -35,6 +35,10 @@ export class LocalCamera {
   }
 
   async start(): Promise<void> {
+    if (this.active) {
+      await this.video.play().catch(() => {});
+      if (this.active && this.video.videoWidth) return;
+    }
     this.stop();
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
@@ -87,8 +91,17 @@ export class LocalCamera {
     this.raf = requestAnimationFrame(tick);
   }
 
-  snapshot(): PulseTemplate | null {
-    return templateFromSignal(this.g, this.times, { lenient: true, r: this.r, b: this.b });
+  get active(): boolean {
+    return !!this.stream && this.stream.getVideoTracks().some((t) => t.readyState === "live");
+  }
+
+  snapshot(minSeconds = MIN_SECONDS): PulseTemplate | null {
+    return templateFromSignal(this.g, this.times, {
+      lenient: true,
+      minSeconds,
+      r: this.r,
+      b: this.b,
+    });
   }
 
   ready(): boolean {

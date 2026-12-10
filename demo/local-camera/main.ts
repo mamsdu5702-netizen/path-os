@@ -43,7 +43,10 @@ const req = {
 };
 
 let enrolled: PulseTemplate | null = null;
+let wanted = false;
 let uiTimer = 0;
+let away = false;
+let resuming = false;
 
 function push(text: string, kind: "ok" | "bad" | "" = "") {
   const li = document.createElement("li");
@@ -82,34 +85,68 @@ function refreshLive() {
   const live = camera.live;
   const left = Math.max(0, MIN_SECONDS - live.elapsedSec);
   const bpm = live.bpm ? `${Math.round(live.bpm)} bpm` : "stabilisation…";
-  if (!live.elapsedSec) {
+  if (enrolled) {
+    const probe = camera.snapshot(2);
+    const present = probe !== null && live.elapsedSec >= 1.2;
+    if (present && away) {
+      away = false;
+      push("de retour · caméra relancée", "ok");
+    }
+    if (!present && !away && live.elapsedSec >= 2) {
+      away = true;
+      push("hors cadre · agent gelé", "bad");
+    }
+    vitals.textContent = present
+      ? `${bpm} · tu es là`
+      : "Hors cadre — reviens face à l’écran, la caméra se relance";
+  } else if (!live.elapsedSec) {
     vitals.textContent = "Caméra allumée — mets-toi face à la lumière";
   } else if (left > 0) {
     vitals.textContent = `Tiens-toi face à la caméra · ${live.elapsedSec.toFixed(0)} / ${MIN_SECONDS} s`;
   } else {
-    vitals.textContent = enrolled
-      ? `${bpm} · pouls enregistré dans cet onglet`
-      : `${bpm} · prêt — enregistre ton pouls`;
+    vitals.textContent = `${bpm} · prêt — enregistre ton pouls`;
   }
   paintWave(live.waveform);
   btnEnroll.disabled = !camera.ready();
 }
 
 async function openCam() {
+  wanted = true;
   hint.textContent = "Autorise la caméra. Reste 6 secondes face à l’écran, lumière sur le visage.";
   try {
     await camera.start();
     btnEnroll.disabled = true;
     window.clearInterval(uiTimer);
     uiTimer = window.setInterval(refreshLive, 120);
-    push("caméra locale · rien ne part d’ici");
+    const track = camera.video.srcObject instanceof MediaStream
+      ? camera.video.srcObject.getVideoTracks()[0]
+      : undefined;
+    track?.addEventListener("ended", () => {
+      if (wanted && document.visibilityState === "visible") void resumeCam();
+    });
+    if (!resuming) push("caméra locale · rien ne part d’ici");
   } catch (e) {
     hint.textContent =
       e instanceof Error ? e.message : "Caméra bloquée. Chrome, autorise la caméra, reste sur cette page.";
   }
 }
 
+async function resumeCam() {
+  if (!wanted || resuming) return;
+  resuming = true;
+  try {
+    await camera.video.play().catch(() => {});
+    if (!camera.active) {
+      push("retour à l’écran · caméra relancée");
+      await openCam();
+    }
+  } finally {
+    resuming = false;
+  }
+}
+
 function stopCam() {
+  wanted = false;
   window.clearInterval(uiTimer);
   camera.stop();
   vitals.textContent = "Caméra éteinte";
@@ -174,4 +211,9 @@ btnStranger.addEventListener("click", () => {
 });
 
 push("prêt · ouvre la caméra, 6 s, enregistre ton pouls");
-window.addEventListener("pagehide", stopCam);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void resumeCam();
+});
+window.addEventListener("focus", () => void resumeCam());
+window.addEventListener("pageshow", () => void resumeCam());
+window.addEventListener("beforeunload", stopCam);

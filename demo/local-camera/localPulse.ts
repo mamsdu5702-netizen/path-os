@@ -172,11 +172,13 @@ export function cosine(a: Float32Array, b: Float32Array): number {
 export function templateFromSignal(
   green: number[],
   timestampsMs: number[],
-  opts: { lenient?: boolean; r?: number[]; b?: number[] } = {},
+  opts: { lenient?: boolean; r?: number[]; b?: number[]; minSeconds?: number } = {},
 ): PulseTemplate | null {
-  if (green.length < MIN_FRAMES || timestampsMs.length !== green.length) return null;
+  const needSec = opts.minSeconds ?? MIN_SECONDS;
+  const needFrames = opts.lenient ? Math.max(40, Math.round(needSec * 12)) : MIN_FRAMES;
+  if (green.length < needFrames || timestampsMs.length !== green.length) return null;
   const spanSec = (timestampsMs[timestampsMs.length - 1]! - timestampsMs[0]!) / 1000;
-  if (spanSec < MIN_SECONDS - 0.4) return null;
+  if (spanSec < needSec - 0.4) return null;
   let mean = 0;
   for (const g of green) mean += g;
   mean /= green.length;
