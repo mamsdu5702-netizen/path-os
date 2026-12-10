@@ -50,6 +50,16 @@ Nothing is sent to ARTEK. The gate is in this tab. Demo-grade local rPPG — not
 
 Production identity + hosted server nonces = ARTEK product (license / subscription).
 
+### Going to production
+
+The open core is free and stays free (Apache 2.0). When you want to plug it into your own stack without guessing:
+
+**[Get the ANCOR Kit — 49 € incl. tax, one-time →](https://2bibhealth.com/ancor#commander)**
+
+Integration guide, sandbox, PATH-OS SDK and go-live checklist, delivered by email right after payment. 90-day access, 14-day refund. Paid by card through Stripe, invoice included.
+
+Need a pilot on a robot cell or an agent fleet instead? Same page: 14-day pilot, audit, or on-site day.
+
 ```ts
 import { createPathOs } from "@artek/path-os";
 
