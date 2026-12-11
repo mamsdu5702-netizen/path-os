@@ -50,15 +50,15 @@ Nothing is sent to ARTEK. The gate is in this tab. Demo-grade local rPPG — not
 
 Production identity + hosted server nonces = ARTEK product (license / subscription).
 
-### Going to production
+## Use it in your own project
 
-The open core is free and stays free (Apache 2.0). When you want to plug it into your own stack without guessing:
+The package is not on the npm registry yet. Install it straight from this repository:
 
-**[Get the ANCOR Kit — 49 € incl. tax, one-time →](https://2bibhealth.com/ancor#commander)**
+```bash
+npm i github:mamsdu5702-netizen/path-os
+```
 
-Integration guide, sandbox, PATH-OS SDK and go-live checklist, delivered by email right after payment. 90-day access, 14-day refund. Paid by card through Stripe, invoice included.
-
-Need a pilot on a robot cell or an agent fleet instead? Same page: 14-day pilot, audit, or on-site day.
+It ships TypeScript sources: run it with `tsx`, Vite, Bun or Deno.
 
 ```ts
 import { createPathOs } from "@artek/path-os";
@@ -78,6 +78,16 @@ if (r.status === "human_required") {
   await pathOs.act(sameRequest, proof);
 }
 ```
+
+### Going to production
+
+The open core is free and stays free (Apache 2.0). When you want to plug it into your own stack without guessing:
+
+**[Get the ANCOR Kit — 49 € incl. tax, one-time →](https://2bibhealth.com/ancor?offer=kit#commander)**
+
+On that page, go to **Order** and pick **ANCOR Kit — plug in yourself**. Integration guide, sandbox, PATH-OS SDK and go-live checklist, delivered by email right after payment. 90-day access, 14-day refund. Paid by card through Stripe, invoice included.
+
+Need a pilot on a robot cell or an agent fleet instead? Same page: 14-day pilot, audit, or on-site day.
 
 ## What is real vs not
 
