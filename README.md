@@ -87,7 +87,13 @@ The open core is free and stays free (Apache 2.0). When you want to plug it into
 
 On that page, go to **Order** and pick **ANCOR Kit — plug in yourself**. Integration guide, sandbox, PATH-OS SDK and go-live checklist, delivered by email right after payment. 90-day access, 14-day refund. Paid by card through Stripe, invoice included.
 
-Need a pilot on a robot cell or an agent fleet instead? Same page: 14-day pilot, audit, or on-site day.
+Need the Living Gate hosted for you (API key, quota, human approval page, fail-closed verify)?
+
+**[Start Hosted Living Gate — 14-day free trial →](https://2bibhealth.com/path-os/gate#subscribe)**
+
+Builder €49 / month or Team €199 / month (incl. tax). Card required at signup; cancel anytime. Not a physical grant.
+
+Need a pilot on a robot cell or an agent fleet instead? Same ANCOR page: 14-day pilot, audit, or on-site day.
 
 ## What is real vs not
 
